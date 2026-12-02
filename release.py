@@ -67,7 +67,7 @@ def preview():
     const input=document.getElementById('text');input.value='printing minimum string return\\nri ir in ni rn nr rim ring bring\\nIl1|! O0o {} [] () 0123456789\\nÀéñö Đđ Œœ Łł ß “quotes”\\n// Damonic: clear code and quiet rhythm.\\nfunction scan(input) {\\n  if (input.length >= 10 && input[0] != 0) {\\n    return count(input);\\n  }\\n}\\n┌────────────┐\\n│ ~/projects │\\n└────────────┘';
     function update(){document.querySelectorAll('.sample').forEach(el=>el.textContent=input.value);document.documentElement.style.setProperty('--size',document.getElementById('size').value+'px');document.getElementById('sizeValue').value=document.getElementById('size').value+' px';const features=['dlig','ss01','ss02'].map(id=>'"'+id+'" '+(document.getElementById(id).checked?1:0)).join(',');document.querySelectorAll('.sample,textarea').forEach(el=>el.style.fontFeatureSettings=features)}document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',update));document.getElementById('theme').onclick=()=>document.body.classList.toggle('dark');update();
     </script></html>'''
-    (ROOT/'Damonic-Preview.html').write_text(doc.replace('FACES','\n'.join(faces)).replace('CARDS','\n'.join(cards)))
+    (ROOT/'Damonic-Preview.html').write_text(doc.replace('FACES','\n'.join(faces)).replace('CARDS','\n'.join(cards)), encoding='utf-8')
 
 def build():
     run('build.py')

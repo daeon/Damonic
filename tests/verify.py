@@ -163,10 +163,11 @@ def main():
                 tf=found[0]; sf=TTFont(path,recalcBBoxes=False)
                 ok=(tf.getBestCmap()==sf.getBestCmap() and all(tf["hmtx"][g][0]==sf["hmtx"][g][0] for g in tf.getBestCmap().values()))
                 # Exercise a representative feature/mark sample through the TTC face.
-                with tempfile.NamedTemporaryFile(suffix='.ttf') as tmp:
-                    tf.save(tmp.name)
+                with tempfile.TemporaryDirectory() as tmp:
+                    face_path = Path(tmp) / 'face.ttf'
+                    tf.save(face_path)
                     sample="0l->A\u0301"; feats={"ss01":True,"ss02":True,"dlig":True}
-                    ok=ok and shape(tmp.name,sample,feats)==shape(path,sample,feats)
+                    ok=ok and shape(face_path,sample,feats)==shape(path,sample,feats)
             pairs.append({"family":family,"subfamily":sub,"ok":ok})
         checks.append(result("TTC exact family/style faces and matching TTF tables",all(p["ok"] for p in pairs),pairs))
     report={"ok":all(x["ok"] for x in checks),"checks":checks,"checked_fonts":[p.name for p in fonts]}
