@@ -338,6 +338,10 @@ def build(style):
  fea='languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n'
  fea+='feature ss01 { featureNames { name \"Dotted zero\"; }; sub uni0030 by zero.dotted; } ss01;\nfeature ss02 { featureNames { name \"Simple lowercase l\"; }; sub uni006C by l.simple; } ss02;\n'
  fea+='feature dlig {\n'+''.join(' sub '+' '.join(name(ord(c)) for c in seq)+' by lig.'+k+';\n' for k,(seq,_) in ligs.items())+'} dlig;\n'
+ # Preserve the source-cell boundaries even when an operator shapes as one glyph.
+ fea += 'table GDEF {\n' + ''.join(
+  ' LigatureCaretByPos lig.'+key+' '+' '.join(str(600*i) for i in range(1,len(seq)))+';\n'
+  for key,(seq,_) in ligs.items()) + '} GDEF;\n'
  # Mark anchors allow decomposed Latin accents and stacked accents.
  fea += feature_text(ACCENTS, name, cmap, glyphs)
  (ROOT/'dist'/f'Damonic-{style.replace(" ","")}.fea').write_text(fea)

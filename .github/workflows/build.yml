@@ -22,6 +22,7 @@ jobs:
           set -o pipefail
           python tests/verify.py | tee docs/verification-report.json
       - run: python tests/soft_dots.py
+      - run: python tests/ligature_carets.py
       - name: Verify repeatable font bytes
         run: |
           sha256sum dist/*.ttf dist/*.ttc dist/*.woff2 > /tmp/first.sha256
