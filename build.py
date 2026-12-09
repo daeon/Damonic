@@ -302,7 +302,11 @@ def build(style):
   'notequal':('!=',['M120 390 L1080 390','M120 171 L1080 171','M490 20 L710 542']),
   'lessequal':('<=',['M559 498 L159 280 L559 62','M691 390 L1080 390','M691 171 L1080 171']),
   'greaterequal':('>=',['M159 498 L559 280 L159 62','M691 390 L1080 390','M691 171 L1080 171'])}
- for key,(seq,spec) in ligs.items():
+ # Trial: match the three-character operators without decorating longer runs.
+ strict_bars=['M120 474 L1660 474','M120 280 L1660 280','M120 86 L1660 86']
+ strict={'strictequal':('===',strict_bars),
+         'strictnotequal':('!==',strict_bars+['M730 -64 L1038 624'])}
+ for key,(seq,spec) in {**ligs,**strict}.items():
   nm='lig.'+key;glyphs[nm]=glyph(outline(spec,w,ital));metrics[nm]=(600*len(seq),0)
  ng=glyph(outline(['M100 0 L100 710 L500 710 L500 0 Z','M100 0 L500 710'],w*.7))
  glyphs['.notdef']=ng;metrics['.notdef']=(600,0)
@@ -337,9 +341,15 @@ def build(style):
  fb.font['OS/2'].panose.bFamilyType=2;fb.font['OS/2'].panose.bProportion=9
  fea='languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n'
  fea+='feature ss01 { featureNames { name \"Dotted zero\"; }; sub uni0030 by zero.dotted; } ss01;\nfeature ss02 { featureNames { name \"Simple lowercase l\"; }; sub uni006C by l.simple; } ss02;\n'
- fea+='feature dlig {\n'+''.join(' sub '+' '.join(name(ord(c)) for c in seq)+' by lig.'+k+';\n' for k,(seq,_) in ligs.items())+'} dlig;\n'
+ fea+='lookup StrictEquality {\n'+''.join(' sub '+' '.join(name(ord(c)) for c in seq)+' by lig.'+k+';\n' for k,(seq,_) in strict.items())+'} StrictEquality;\n'
+ fea+='feature dlig {\n'
+ fea+=" ignore sub [uni0021 uni003D] [uni0021 uni003D]' uni003D uni003D, [uni0021 uni003D]' uni003D uni003D [uni0021 uni003D];\n"
+ fea+=" sub [uni0021 uni003D]' lookup StrictEquality uni003D uni003D;\n"
+ fea+=''.join(' sub '+' '.join(name(ord(c)) for c in seq)+' by lig.'+k+';\n' for k,(seq,_) in ligs.items())+'} dlig;\n'
  # Mark anchors allow decomposed Latin accents and stacked accents.
  fea += feature_text(ACCENTS, name, cmap, glyphs)
+ # Preserve the two logical source boundaries for engines that read GDEF.
+ fea += '\ntable GDEF { LigatureCaretByPos lig.strictequal 600 1200; LigatureCaretByPos lig.strictnotequal 600 1200; } GDEF;\n'
  (ROOT/'dist'/f'Damonic-{style.replace(" ","")}.fea').write_text(fea)
  addOpenTypeFeaturesFromString(fb.font,fea)
  fb.font['name'].names=[n for n in fb.font['name'].names if n.platformID!=1]
